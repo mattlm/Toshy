@@ -110,7 +110,8 @@ _COMPANION_DBUS_COMMANDS = [
 ]
 
 _STALE_KEYMAPPER_PATTERNS = [
-    'bin/xwaykeyz',
+    # '\.?' also matches Nix-wrapped installs (process runs 'bin/.xwaykeyz-wrapped')
+    r'bin/\.?xwaykeyz',
     'bin/keyszer',
     'bin/xkeysnail',
 ]
@@ -481,7 +482,7 @@ def terminate_child(child):
         except (ProcessLookupError, PermissionError):
             pass
     # Belt and suspenders, mirroring toshy-config-stop.
-    subprocess.run(['pkill', '-f', 'bin/xwaykeyz'], check=False)
+    subprocess.run(['pkill', '-f', r'bin/\.?xwaykeyz'], check=False)
 
 
 def main() -> int:

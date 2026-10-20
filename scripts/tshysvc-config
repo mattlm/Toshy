@@ -71,7 +71,8 @@ fi
 
 
 # shut down any existing xwaykeyz, keyszer or xkeysnail process
-pkill -f "bin/xwaykeyz"
+# '\.?' also matches Nix-wrapped installs (process runs 'bin/.xwaykeyz-wrapped')
+pkill -f 'bin/\.?xwaykeyz'
 pkill -f "bin/keyszer"
 pkill -f "bin/xkeysnail"
 

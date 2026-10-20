@@ -18,7 +18,8 @@ fi
 echo "Stopping Toshy manual config script..."
 
 pkill -f "/bin/keyszer"
-pkill -f "/bin/xwaykeyz"
+# '\.?' also matches Nix-wrapped installs (process runs 'bin/.xwaykeyz-wrapped')
+pkill -f '/bin/\.?xwaykeyz'
 pkill -f "toshy-config-start"
 # This also kills config process of systemd service. Should avoid:
 # pkill -f "toshy_config"

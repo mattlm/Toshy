@@ -17,7 +17,8 @@ fi
 
 "$HOME/.local/bin/toshy-services-stop"
 
-pkill -f "bin/xwaykeyz"
+# '\.?' also matches Nix-wrapped installs (process runs 'bin/.xwaykeyz-wrapped')
+pkill -f 'bin/\.?xwaykeyz'
 pkill -f "bin/keyszer"
 # systemctl stop xkeysnail.service
 pkill -f "bin/xkeysnail"
