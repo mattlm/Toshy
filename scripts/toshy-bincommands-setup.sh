@@ -229,6 +229,11 @@ setup_path() {
 # Run the setup
 setup_path
 
+# Stop here: the legacy code below would otherwise also run, re-prompting and
+# creating an empty ~/.bash_profile (which makes bash login shells stop reading
+# ~/.profile) even when the user declined above.
+exit 0
+
 
 
 ####################################################################################################
