@@ -39,6 +39,12 @@ in
 
   config = lib.mkIf cfg.enable {
     home.file.".local/state/toshy/runtime".source = cfg.runtimePackage;
+
+    # The Toshy terminal commands are installed into ~/.local/bin. Putting it
+    # in PATH declaratively means "install-user-files" finds it already there
+    # and never appends PATH lines to shell startup files (which, when those
+    # files are managed by home-manager, are read-only links into the store).
+    home.sessionPath = [ "$HOME/.local/bin" ];
   };
 }
 
