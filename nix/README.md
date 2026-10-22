@@ -61,6 +61,15 @@ In your home-manager configuration:
   # services.toshy.runtimePackage =
   #   inputs.toshy.packages.${pkgs.stdenv.hostPlatform.system}.toshy-runtime-dev-beta;
 
+  # Optional: a headless runtime without the tray icon / preferences app
+  # dependencies (GTK3/4, libadwaita, AppIndicator, Tk, Pillow, zenity):
+  # about half the runtime's own closure (~1.2 GB -> ~0.5 GB), though on a
+  # desktop most of it is usually shared with other apps anyway. Pair it with
+  # guiApps = false below; "toshy-tray"/"toshy-gui" then exit with a message,
+  # and the context-info diagnostic dialog (needs zenity) is unavailable.
+  # services.toshy.runtimePackage =
+  #   inputs.toshy.packages.${pkgs.stdenv.hostPlatform.system}.toshy-runtime-headless;
+
   # Optional: no tray icon autostart or tray/Preferences app launchers (the
   # keymapper doesn't need them; "toshy-tray"/"toshy-gui" still work from a
   # terminal). Sets TOSHY_NO_GUI_APPS=1, honored by install-user-files and

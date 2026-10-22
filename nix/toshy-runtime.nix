@@ -6,6 +6,12 @@
 # and GSettings schemas are visible (needed by the tray and the GTK4
 # preferences app; the keymapper itself does not need them).
 #
+# withGui = false builds a headless variant without the tray/preferences
+# app dependencies (GTK3/4, libadwaita, AppIndicator, Tk, sv-ttk, Pillow,
+# icon theme, zenity). The keymapper still gets PyGObject with the GLib/Gio
+# typelibs and the GNOME input-source schemas, which its keyboard layout
+# detection uses. "toshy-tray" and "toshy-gui" then exit with a message.
+#
 # The result is meant to be linked (by the home-manager module) at:
 #     ${XDG_STATE_HOME:-~/.local/state}/toshy/runtime
 # where Toshy's launcher scripts resolve it via toshy-runtime-env.sh.
@@ -35,6 +41,7 @@
 , xdg-utils
 , toshySrc
 , keymapperBranch ? "main"    # "main" or "dev_beta" (vendored copies in repo)
+, withGui ? true              # false: headless (no tray/preferences app deps)
 }:
 
 let
@@ -156,14 +163,15 @@ let
   pythonEnv = pythonPinned.withPackages (ps: with ps; [
     dbus-python
     lockfile
-    pillow
     psutil
-    pygobject3
-    sv-ttk
+    pygobject3                  # also the keymapper's layout detection (Gio/GLib)
     systemd-python
-    tkinter
     watchdog
     xkbcommon
+  ] ++ lib.optionals withGui [
+    pillow                      # tray / preferences app only
+    sv-ttk
+    tkinter
   ] ++ [
     xwaykeyz
   ]);
@@ -177,6 +185,8 @@ let
 
   giPackages = [
     glib
+    gobject-introspection
+  ] ++ lib.optionals withGui [
     atk
     gtk3
     gtk4
@@ -187,7 +197,6 @@ let
     libdbusmenu-gtk3            # AyatanaAppIndicator3 chain requires Dbusmenu
     libadwaita
     libayatana-appindicator
-    gobject-introspection
   ];
 
   # makeSearchPathOutput targets the "out" output explicitly: several of
@@ -196,32 +205,39 @@ let
   # them (symptom: "Typelib file for namespace 'PangoCairo' ... not found").
   giTypelibPath = lib.makeSearchPathOutput "out" "lib/girepository-1.0" giPackages;
 
-  xdgDataDirs = lib.concatStringsSep ":" [
+  xdgDataDirs = lib.concatStringsSep ":" ([
+    # The GNOME layout detection reads org.gnome.desktop.input-sources
     "${gsettings-desktop-schemas}/share/gsettings-schemas/${gsettings-desktop-schemas.name}"
+  ] ++ lib.optionals withGui [
     "${gtk4}/share/gsettings-schemas/${gtk4.name}"
     "${gtk3}/share/gsettings-schemas/${gtk3.name}"
     "${adwaita-icon-theme}/share"
-  ];
+  ]);
+
+  runtimeTools = [ procps glib libnotify xdg-utils ] ++ lib.optionals withGui [ zenity ];
 
 in
-runCommand "toshy-runtime-${keymapperBranch}-${kmVersion}"
+runCommand "toshy-runtime${lib.optionalString (!withGui) "-headless"}-${keymapperBranch}-${kmVersion}"
   {
     nativeBuildInputs = [ makeWrapper ];
-    passthru = { inherit pythonEnv xwaykeyz; };
+    passthru = { inherit pythonEnv xwaykeyz withGui; };
     meta = {
       description = "Toshy externally managed Python runtime (EXPERIMENTAL)";
       platforms = lib.platforms.linux;
     };
   }
-  ''
+  (''
     mkdir -p $out/bin
     for exe_path in ${pythonEnv}/bin/*; do
         exe_name=$(basename "$exe_path")
         makeWrapper "$exe_path" "$out/bin/$exe_name" \
             --prefix GI_TYPELIB_PATH : "${giTypelibPath}" \
             --prefix XDG_DATA_DIRS : "${xdgDataDirs}" \
-            --prefix PATH : "${lib.makeBinPath [ procps glib zenity libnotify xdg-utils ]}"
+            --prefix PATH : "${lib.makeBinPath runtimeTools}"
     done
-  ''
+  '' + lib.optionalString (!withGui) ''
+    # Marker checked by the toshy-tray / toshy-gui launcher scripts
+    echo "Headless Toshy runtime: no tray icon / preferences app dependencies." > $out/headless
+  '')
 
 # End of file #

@@ -6,6 +6,7 @@
 #   - packages.<system>.toshy-runtime            (wrapped Python env, vendored
 #                                                 keymapper from the "main" copy)
 #   - packages.<system>.toshy-runtime-dev-beta   (same, "dev_beta" vendored copy)
+#   - packages.<system>.toshy-runtime-headless   (main, without tray/GUI deps)
 #   - nixosModules.toshy                         (udev rules, uinput, group)
 #   - homeManagerModules.toshy                   (runtime link in the state dir)
 #
@@ -37,6 +38,14 @@
         toshy-runtime-dev-beta = pkgs.callPackage ./nix/toshy-runtime.nix {
           toshySrc = self;
           keymapperBranch = "dev_beta";
+        };
+
+        # Without the tray icon / preferences app dependencies (GTK, Tk, ...).
+        # Pair with home-manager's services.toshy.guiApps = false.
+        toshy-runtime-headless = pkgs.callPackage ./nix/toshy-runtime.nix {
+          toshySrc = self;
+          keymapperBranch = "main";
+          withGui = false;
         };
 
         default = toshy-runtime;

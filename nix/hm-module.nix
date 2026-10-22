@@ -32,7 +32,9 @@ in
         this module is used through the Toshy flake's homeManagerModules
         output, this defaults to the flake's toshy-runtime package (vendored
         keymapper "main" variant). Set it to the toshy-runtime-dev-beta
-        package to use the "dev_beta" vendored keymapper instead.
+        package to use the "dev_beta" vendored keymapper instead, or
+        toshy-runtime-headless for one without the tray/preferences app
+        dependencies (pair it with guiApps = false).
       '';
     };
 

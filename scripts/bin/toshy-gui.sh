@@ -23,6 +23,13 @@ fi
 # Resolve and activate the Toshy Python runtime (venv or external)
 # shellcheck disable=SC1091
 source "$HOME/.config/toshy/scripts/toshy-runtime-env.sh" || exit 1
+if [[ -e "${TOSHY_RUNTIME_DIR}/headless" ]]; then
+    echo "The Toshy runtime in use is headless (no tray icon / preferences app"
+    echo "dependencies), so the preferences app can't run. The keymapper doesn't need it;"
+    echo "see 'toshy-services-status' and the other toshy-* terminal commands."
+    echo "Runtime: ${TOSHY_RUNTIME_DIR}"
+    exit 1
+fi
 
 # Original exec command before modularising toshy_gui app package:
 # exec "${TOSHY_PYTHON}" "$HOME/.config/toshy/toshy_gui.py"
