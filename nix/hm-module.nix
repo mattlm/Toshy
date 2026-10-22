@@ -48,6 +48,21 @@ in
         Takes effect in shells started after the next login.
       '';
     };
+
+    desktopTweaks = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether "install-user-files" (and "toshy-reinstall") apply Toshy's
+        desktop tweaks (e.g. on KDE: Meta alone no longer opens the launcher,
+        optional task-switcher changes; on GNOME: overlay key, overview
+        shortcut). Set to false when the desktop's settings are managed
+        declaratively (plasma-manager, home-manager dconf), and declare the
+        ones you want there. This sets TOSHY_SKIP_DESKTOP_TWEAKS=1 in the
+        session (same as "--skip-desktop-tweaks"). Takes effect in shells
+        started after the next login.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -59,7 +74,10 @@ in
     # files are managed by home-manager, are read-only links into the store).
     home.sessionPath = [ "$HOME/.local/bin" ];
 
-    home.sessionVariables = lib.mkIf (!cfg.guiApps) { TOSHY_NO_GUI_APPS = "1"; };
+    home.sessionVariables = lib.mkMerge [
+      (lib.mkIf (!cfg.guiApps) { TOSHY_NO_GUI_APPS = "1"; })
+      (lib.mkIf (!cfg.desktopTweaks) { TOSHY_SKIP_DESKTOP_TWEAKS = "1"; })
+    ];
   };
 }
 

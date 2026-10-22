@@ -66,6 +66,12 @@ In your home-manager configuration:
   # terminal). Sets TOSHY_NO_GUI_APPS=1, honored by install-user-files and
   # toshy-reinstall, same as their --no-gui-apps flag:
   # services.toshy.guiApps = false;
+
+  # Optional: don't let the installer change desktop settings (Meta key,
+  # task switcher, GNOME overview key, ...), e.g. when plasma-manager or
+  # home-manager's dconf module manages them. Sets TOSHY_SKIP_DESKTOP_TWEAKS=1,
+  # same as install-user-files' --skip-desktop-tweaks flag:
+  # services.toshy.desktopTweaks = false;
 }
 ```
 

@@ -285,6 +285,7 @@ class InstallerSettings:
 
         self.fancy_pants            = None
         self.no_gui_apps            = None      # Skip tray/Preferences app launchers
+        self.skip_desktop_tweaks    = None      # Leave desktop settings alone
         self.no_dbus_python         = None
         self.use_dev_keymapper      = None
 
@@ -5920,6 +5921,15 @@ def apply_desktop_tweaks():
         show_task_completed_msg()
         return
 
+    if cnfg.skip_desktop_tweaks:
+        # For desktops whose settings are managed declaratively (e.g. plasma-manager,
+        # home-manager dconf): those settings would otherwise be changed behind the
+        # declared config's back on every install. Fancy-pants extras are tweaks too.
+        print('Not applying tweaks: --skip-desktop-tweaks (or TOSHY_SKIP_DESKTOP_TWEAKS=1).')
+        print('Apply them later, if wanted, with: ./setup_toshy.py apply-tweaks')
+        show_task_completed_msg()
+        return
+
     if cnfg.fancy_pants:
         print(f'Fancy-Pants install invoked. Additional steps will be taken.')
 
@@ -6141,7 +6151,7 @@ def run_install_sequence(cnfg: InstallerSettings):
             check_gnome_indicator_ext()
 
         app_switcher_kwin_compat = cnfg.DESKTOP_ENV == 'kde' and cnfg.DE_MAJ_VER in ['5', '6']
-        if app_switcher_kwin_compat and not cnfg.fancy_pants:
+        if app_switcher_kwin_compat and not cnfg.fancy_pants and not cnfg.skip_desktop_tweaks:
             # Need to limit this check to the versions of KDE Plasma
             # that are actually compatible with the KWin script (5/6).
             check_kde_app_switcher()
@@ -6367,7 +6377,7 @@ def run_user_files_sequence(cnfg: InstallerSettings):
         check_gnome_indicator_ext()
 
     app_switcher_kwin_compat = cnfg.DESKTOP_ENV == 'kde' and cnfg.DE_MAJ_VER in ['5', '6']
-    if app_switcher_kwin_compat and not cnfg.fancy_pants:
+    if app_switcher_kwin_compat and not cnfg.fancy_pants and not cnfg.skip_desktop_tweaks:
         # Need to limit this check to the versions of KDE Plasma
         # that are actually compatible with the KWin script (5/6).
         check_kde_app_switcher()
@@ -6493,6 +6503,12 @@ def main():
         help='See README for more info on this option.'
     )
     subparser_install.add_argument(
+        '--skip-desktop-tweaks',
+        action='store_true',
+        help='Leave desktop settings alone (Meta key, task switcher, etc.), e.g. when '
+                'they are managed declaratively. Also set by TOSHY_SKIP_DESKTOP_TWEAKS=1.'
+    )
+    subparser_install.add_argument(
         '--no-gui-apps',
         action='store_true',
         help='Skip the tray icon and Preferences app launchers and tray autostart '
@@ -6524,6 +6540,12 @@ def main():
         '--fancy-pants',
         action='store_true',
         help='See README for more info on this option.'
+    )
+    subparser_user_files.add_argument(
+        '--skip-desktop-tweaks',
+        action='store_true',
+        help='Leave desktop settings alone (Meta key, task switcher, etc.), e.g. when '
+                'they are managed declaratively. Also set by TOSHY_SKIP_DESKTOP_TWEAKS=1.'
     )
     subparser_user_files.add_argument(
         '--no-gui-apps',
@@ -6626,6 +6648,10 @@ def main():
         if args.no_gui_apps or os.environ.get('TOSHY_NO_GUI_APPS', '').lower() in ('1', 'true', 'yes'):
             cnfg.no_gui_apps = True
 
+        if (args.skip_desktop_tweaks or
+                os.environ.get('TOSHY_SKIP_DESKTOP_TWEAKS', '').lower() in ('1', 'true', 'yes')):
+            cnfg.skip_desktop_tweaks = True
+
         run_install_sequence(cnfg)
         safe_shutdown(0)    # redundant, but that's OK
 
@@ -6638,6 +6664,10 @@ def main():
 
         if args.no_gui_apps or os.environ.get('TOSHY_NO_GUI_APPS', '').lower() in ('1', 'true', 'yes'):
             cnfg.no_gui_apps = True
+
+        if (args.skip_desktop_tweaks or
+                os.environ.get('TOSHY_SKIP_DESKTOP_TWEAKS', '').lower() in ('1', 'true', 'yes')):
+            cnfg.skip_desktop_tweaks = True
 
         run_user_files_sequence(cnfg)
         safe_shutdown(0)    # redundant, but that's OK
