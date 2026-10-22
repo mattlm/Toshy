@@ -72,6 +72,12 @@ In your home-manager configuration:
   # home-manager's dconf module manages them. Sets TOSHY_SKIP_DESKTOP_TWEAKS=1,
   # same as install-user-files' --skip-desktop-tweaks flag:
   # services.toshy.desktopTweaks = false;
+
+  # Optional: keep config customizations as files in your configuration
+  # (e.g. ./toshy/kbtype_override.py, ./toshy/user_apps.py), linked to
+  # ~/.config/toshy-user and run after the matching slice of the Toshy config.
+  # See "Keeping customizations in separate files" in the main README.
+  # services.toshy.userOverrides = ./toshy;
 }
 ```
 

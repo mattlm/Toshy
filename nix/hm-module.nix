@@ -49,6 +49,21 @@ in
       '';
     };
 
+    userOverrides = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      example = lib.literalExpression "./toshy";
+      description = ''
+        A folder of Toshy user override files (e.g. "kbtype_override.py",
+        "user_apps.py"), linked to ~/.config/toshy-user. The Toshy config
+        runs each one right after the editable slice it's named after (see
+        "Keeping customizations in separate files" in the Toshy README), so
+        customizations live in your configuration instead of being edited
+        into the generated toshy_config.py. Restart the keymapper
+        ("toshy-config-restart") after a switch that changes them.
+      '';
+    };
+
     desktopTweaks = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -73,6 +88,10 @@ in
     # and never appends PATH lines to shell startup files (which, when those
     # files are managed by home-manager, are read-only links into the store).
     home.sessionPath = [ "$HOME/.local/bin" ];
+
+    xdg.configFile."toshy-user" = lib.mkIf (cfg.userOverrides != null) {
+      source = cfg.userOverrides;
+    };
 
     home.sessionVariables = lib.mkMerge [
       (lib.mkIf (!cfg.guiApps) { TOSHY_NO_GUI_APPS = "1"; })
