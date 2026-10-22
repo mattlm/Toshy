@@ -160,6 +160,9 @@ def build_namespace():
         'toRgxStr':                 lambda lst: '',
         'matchProps':               lambda *args, **kwargs: (lambda ctx: False),
         'exclude_kpad_devs_UserCustom_lod': [],
+        # User override file hook (after the exclude_kpad_devs slice): a no-op,
+        # so a developer's own ~/.config/toshy-user files can't affect results.
+        'include_user_override':    _quiet,
         # Scenario globals - overwritten per scenario by set_scenario()
         'ctx_app_is_remote':        False,
         'ctx_app_is_terminal':      False,

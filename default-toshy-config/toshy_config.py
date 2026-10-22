@@ -32,8 +32,27 @@ from subprocess import DEVNULL
 
 from xwaykeyz.config_api import *
 from xwaykeyz.lib.key_context import KeyContext
-from xwaykeyz.lib.logger import debug, error
+from xwaykeyz.lib.logger import debug, error, info
 from xwaykeyz.models.modifier import Modifier
+
+
+###################################################################################################
+# USER OVERRIDE FILES
+# Right after each editable slice below, the file named after that slice (for example
+# "user_apps.py" after the "user_apps" slice) is run from TOSHY_USER_DIR, in this config's
+# globals, if it exists. Customizations can then live outside this file (a dotfiles repo,
+# home-manager, etc.) and are kept across upgrades without editing the slices. Default
+# folder: $XDG_CONFIG_HOME/toshy-user (~/.config/toshy-user). Missing files are skipped.
+TOSHY_USER_DIR = os.path.expanduser(
+    os.environ.get('TOSHY_USER_DIR') or
+    os.path.join(os.environ.get('XDG_CONFIG_HOME') or '~/.config', 'toshy-user'))
+
+def include_user_override(slice_name: str):
+    """Run TOSHY_USER_DIR/<slice_name>.py in this config's globals, if it exists."""
+    override_path = os.path.join(TOSHY_USER_DIR, f'{slice_name}.py')
+    if os.path.isfile(override_path):
+        info(f"Including user override file: {override_path}")
+        include(override_path)
 
 
 ###################################################################################################
@@ -129,6 +148,7 @@ except NameError:
 
 ###  SLICE_MARK_END: keymapper_api  ###  EDITS OUTSIDE THESE MARKS WILL BE LOST ON UPGRADE
 ###################################################################################################
+include_user_override('keymapper_api')
 
 
 
@@ -285,6 +305,7 @@ wlroots_compositors             = [
 
 ###  SLICE_MARK_END: env_overrides  ###  EDITS OUTSIDE THESE MARKS WILL BE LOST ON UPGRADE
 ###################################################################################################
+include_user_override('env_overrides')
 
 # Leave all of this alone! Don't try to override values here.
 DISTRO_ID                       = None
@@ -809,6 +830,7 @@ keyboards_UserCustom_dct = {
 
 ###  SLICE_MARK_END: kbtype_override  ###  EDITS OUTSIDE THESE MARKS WILL BE LOST ON UPGRADE
 ###################################################################################################
+include_user_override('kbtype_override')
 
 # Create a "UserCustom" keyboard dictionary with casefolded keys
 kbds_UserCustom_dct_cf = {k.casefold(): v for k, v in keyboards_UserCustom_dct.items()}
@@ -880,6 +902,7 @@ not_win_type_rgx    = re.compile("IBM|Chromebook|Apple", re.I)
 
 ###  SLICE_MARK_END: user_custom_lists  ###  EDITS OUTSIDE THESE MARKS WILL BE LOST ON UPGRADE
 ###################################################################################################
+include_user_override('user_custom_lists')
 
 
 
@@ -1644,6 +1667,7 @@ def toggle_and_show_numlock_state(ctx: KeyContext):
 
 ###  SLICE_MARK_END: user_custom_functions  ###  EDITS OUTSIDE THESE MARKS WILL BE LOST ON UPGRADE
 ###################################################################################################
+include_user_override('user_custom_functions')
 
 
 
@@ -1803,6 +1827,7 @@ exclude_kpad_devs_UserCustom_lst = [
 
 ###  SLICE_MARK_END: exclude_kpad_devs  ###  EDITS OUTSIDE THESE MARKS WILL BE LOST ON UPGRADE
 ###################################################################################################
+include_user_override('exclude_kpad_devs')
 
 
 # DEPRECATED in favor of simple list:
@@ -2527,6 +2552,7 @@ modmap("Cond modmap - Terms - Mac kbd - Cmd held", {
 
 ###  SLICE_MARK_END: user_custom_modmaps  ###  EDITS OUTSIDE THESE MARKS WILL BE LOST ON UPGRADE
 ###################################################################################################
+include_user_override('user_custom_modmaps')
 
 
 
@@ -4030,6 +4056,7 @@ keymap("User hardware keys", {
 
 ###  SLICE_MARK_END: user_apps  ###  EDITS OUTSIDE THESE MARKS WILL BE LOST ON UPGRADE
 ###################################################################################################
+include_user_override('user_apps')
 
 
 # HOW TO SWAP CMD+SPACE AND CTRL+SPACE (SPOTLIGHT EQUIVALENT VS INPUT SWITCHING)

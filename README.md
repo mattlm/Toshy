@@ -563,6 +563,31 @@ After verifying that the forced keyboard type puts the modifiers in the correct 
 
 ◊  
 
+## Keeping customizations in separate files
+
+Instead of editing the slices inside `~/.config/toshy/toshy_config.py`, customizations can go in separate files, which is handy for keeping them in a dotfiles repo, syncing them between machines, or managing them with home-manager. Right after each editable slice, the config runs the file named after that slice, if it exists, from `~/.config/toshy-user/` (or `$XDG_CONFIG_HOME/toshy-user/`, or the folder in `TOSHY_USER_DIR`). It runs in the config's own namespace, so it can use everything the config has defined at that point (`Key`, `C`, `keymap`, `modmap`, `matchProps`, `cnfg`, etc.).
+
+| Slice | File | Example use |
+|---|---|---|
+| `keymapper_api` | `keymapper_api.py` | `devices_api(ignore_devices=[...])` |
+| `env_overrides` | `env_overrides.py` | override detected environment values |
+| `kbtype_override` | `kbtype_override.py` | `keyboards_UserCustom_dct.update({'My Keyboard': 'Apple'})` |
+| `user_custom_lists` | `user_custom_lists.py` | extra app lists |
+| `user_custom_functions` | `user_custom_functions.py` | helper functions |
+| `exclude_kpad_devs` | `exclude_kpad_devs.py` | `exclude_kpad_devs_UserCustom_lst.append('My Keyboard')` |
+| `user_custom_modmaps` | `user_custom_modmaps.py` | `modmap(...)` |
+| `user_apps` | `user_apps.py` | `keymap(...)` for specific apps |
+
+(The barebones config has the same hooks for its slices, plus `barebones_user_cfg.py`.)
+
+Missing files are skipped. Each file that is found is logged as `Including user override file: ...`. These files are not touched by the installer. To check a file before restarting the keymapper:
+
+```
+TOSHY_USER_DIR=/path/to/folder xwaykeyz --check -c ~/.config/toshy/toshy_config.py
+```
+
+◊  
+
 ## Usage (terminal commands)
 
 See above section for the GUI tools and preferences explanations. This section is only about the Toshy terminal commands. 
