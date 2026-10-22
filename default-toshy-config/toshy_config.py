@@ -1406,7 +1406,9 @@ if zenity_cmd:
     except subprocess.CalledProcessError:
         pass  # zenity --help-info failed, assume icon is not supported
 else:
-    error('ERR: Zenity command is missing! Diagnostic dialog not available!')
+    # Optional (e.g. absent with a headless Nix runtime): only this dialog needs it
+    error('Zenity not found: the context info diagnostic dialog (double-tap\n'
+            '    Shift+Opt+Cmd+I) is not available. Everything else works.')
 
 
 def notify_context():
