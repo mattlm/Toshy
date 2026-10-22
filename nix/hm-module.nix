@@ -35,6 +35,19 @@ in
         package to use the "dev_beta" vendored keymapper instead.
       '';
     };
+
+    guiApps = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether "install-user-files" (and "toshy-reinstall") set up the tray
+        icon autostart and the tray/Preferences app launchers. The keymapper
+        and its services do not need them. When false, this sets
+        TOSHY_NO_GUI_APPS=1 in the session, which makes the installer skip
+        them and remove any already installed (same as "--no-gui-apps").
+        Takes effect in shells started after the next login.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -45,6 +58,8 @@ in
     # and never appends PATH lines to shell startup files (which, when those
     # files are managed by home-manager, are read-only links into the store).
     home.sessionPath = [ "$HOME/.local/bin" ];
+
+    home.sessionVariables = lib.mkIf (!cfg.guiApps) { TOSHY_NO_GUI_APPS = "1"; };
   };
 }
 

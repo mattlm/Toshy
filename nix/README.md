@@ -60,6 +60,12 @@ In your home-manager configuration:
   # Optional: use the dev_beta vendored keymapper instead of main:
   # services.toshy.runtimePackage =
   #   inputs.toshy.packages.${pkgs.stdenv.hostPlatform.system}.toshy-runtime-dev-beta;
+
+  # Optional: no tray icon autostart or tray/Preferences app launchers (the
+  # keymapper doesn't need them; "toshy-tray"/"toshy-gui" still work from a
+  # terminal). Sets TOSHY_NO_GUI_APPS=1, honored by install-user-files and
+  # toshy-reinstall, same as their --no-gui-apps flag:
+  # services.toshy.guiApps = false;
 }
 ```
 

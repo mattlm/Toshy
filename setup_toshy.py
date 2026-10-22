@@ -284,6 +284,7 @@ class InstallerSettings:
         self.skip_update_check      = None
 
         self.fancy_pants            = None
+        self.no_gui_apps            = None      # Skip tray/Preferences app launchers
         self.no_dbus_python         = None
         self.use_dev_keymapper      = None
 
@@ -5156,6 +5157,42 @@ def autostart_tray_icon():
     show_task_completed_msg()
 
 
+def remove_gui_apps():
+    """
+    For '--no-gui-apps': remove the tray icon and Preferences app launchers and the
+    tray autostart entry, and stop a running tray icon. The keymapper and its services
+    do not depend on either app. The icons stay installed (notification dialogs from
+    the config use them), as do the 'toshy-tray' and 'toshy-gui' terminal commands.
+    """
+    print(f'\n\n§  Removing Toshy tray icon and Preferences app launchers (--no-gui-apps)...'
+            f'\n{cnfg.separator}')
+
+    cnfg.autostart_tray_icon    = False     # also stops setup from (re)starting the tray icon
+
+    home_apps_path              = os.path.join(home_dir, '.local', 'share', 'applications')
+    home_autostart_path         = os.path.join(home_dir, '.config', 'autostart')
+    launcher_paths              = [
+        os.path.join(home_autostart_path, 'Toshy_Tray.desktop'),
+        os.path.join(home_apps_path, 'Toshy_Tray.desktop'),
+        os.path.join(home_apps_path, 'app.toshy.preferences.desktop'),
+        os.path.join(home_apps_path, 'Toshy_GUI.desktop'),             # DEPRECATED name
+    ]
+
+    for launcher_path in launcher_paths:
+        if os.path.lexists(launcher_path):
+            try:
+                os.remove(launcher_path)
+                print(f"Removed: {launcher_path}")
+            except OSError as os_err:
+                error(f"Problem removing '{launcher_path}':\n\t{os_err}")
+
+    # Stop a running tray icon (matches its script path, not this installer)
+    subprocess.run(['pkill', '-f', r'toshy/toshy_tray\.py'], stdout=DEVNULL, stderr=DEVNULL)
+
+    print('The keymapper does not need these. Run "toshy-tray" or "toshy-gui" if ever needed.')
+    show_task_completed_msg()
+
+
 
 ###################################################################################################
 ##  TWEAKS UTILITY FUNCTIONS - START
@@ -6161,7 +6198,10 @@ def run_install_sequence(cnfg: InstallerSettings):
 
         autostart_systemd_kickstarter()
 
-        autostart_tray_icon()
+        if cnfg.no_gui_apps:
+            remove_gui_apps()
+        else:
+            autostart_tray_icon()
         apply_desktop_tweaks()
 
         # Removed the GNOME extensions checks, which happen earlier/elsewhere now.
@@ -6349,7 +6389,10 @@ def run_user_files_sequence(cnfg: InstallerSettings):
 
     autostart_systemd_kickstarter()
 
-    autostart_tray_icon()
+    if cnfg.no_gui_apps:
+        remove_gui_apps()
+    else:
+        autostart_tray_icon()
     apply_desktop_tweaks()
 
     input_group_warned = warn_if_missing_input_group()
@@ -6450,6 +6493,12 @@ def main():
         help='See README for more info on this option.'
     )
     subparser_install.add_argument(
+        '--no-gui-apps',
+        action='store_true',
+        help='Skip the tray icon and Preferences app launchers and tray autostart '
+                '(the keymapper does not need them). Also set by TOSHY_NO_GUI_APPS=1.'
+    )
+    subparser_install.add_argument(
         '--skip-update-check',
         action='store_true',
         help=argparse.SUPPRESS,     # internal handshake from bootstrap.sh (hidden)
@@ -6475,6 +6524,12 @@ def main():
         '--fancy-pants',
         action='store_true',
         help='See README for more info on this option.'
+    )
+    subparser_user_files.add_argument(
+        '--no-gui-apps',
+        action='store_true',
+        help='Skip the tray icon and Preferences app launchers and tray autostart '
+                '(the keymapper does not need them). Also set by TOSHY_NO_GUI_APPS=1.'
     )
 
     subparser_list_distros      = subparsers.add_parser(
@@ -6567,6 +6622,10 @@ def main():
 
         if args.fancy_pants:
             cnfg.fancy_pants = True
+
+        if args.no_gui_apps or os.environ.get('TOSHY_NO_GUI_APPS', '').lower() in ('1', 'true', 'yes'):
+            cnfg.no_gui_apps = True
+
         run_install_sequence(cnfg)
         safe_shutdown(0)    # redundant, but that's OK
 
@@ -6576,6 +6635,9 @@ def main():
 
         if args.fancy_pants:
             cnfg.fancy_pants = True
+
+        if args.no_gui_apps or os.environ.get('TOSHY_NO_GUI_APPS', '').lower() in ('1', 'true', 'yes'):
+            cnfg.no_gui_apps = True
 
         run_user_files_sequence(cnfg)
         safe_shutdown(0)    # redundant, but that's OK
