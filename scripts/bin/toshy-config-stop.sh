@@ -18,8 +18,9 @@ fi
 echo "Stopping Toshy manual config script..."
 
 pkill -f "/bin/keyszer"
-# '\.?' also matches Nix-wrapped installs (process runs 'bin/.xwaykeyz-wrapped')
-pkill -f '/bin/\.?xwaykeyz'
+# Only a Python interpreter running the keymapper (system, venv, or Nix-wrapped
+# 'bin/.xwaykeyz-wrapped'), not any process whose arguments mention the path
+pkill -f '^[^ ]*python[0-9.]* [^ ]*/bin/\.?xwaykeyz(-wrapped)?( |$)'
 pkill -f "toshy-config-start"
 # This also kills config process of systemd service. Should avoid:
 # pkill -f "toshy_config"

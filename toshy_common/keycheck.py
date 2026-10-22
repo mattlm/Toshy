@@ -109,9 +109,12 @@ _COMPANION_DBUS_COMMANDS = [
     'toshy-wlroots-dbus-service',
 ]
 
+# Only a Python interpreter running the keymapper (system, venv, or Nix-wrapped
+# 'bin/.xwaykeyz-wrapped'), not any process whose arguments mention the path
+_XWAYKEYZ_PROC_PATTERN = r'^[^ ]*python[0-9.]* [^ ]*/bin/\.?xwaykeyz(-wrapped)?( |$)'
+
 _STALE_KEYMAPPER_PATTERNS = [
-    # '\.?' also matches Nix-wrapped installs (process runs 'bin/.xwaykeyz-wrapped')
-    r'bin/\.?xwaykeyz',
+    _XWAYKEYZ_PROC_PATTERN,
     'bin/keyszer',
     'bin/xkeysnail',
 ]
@@ -482,7 +485,7 @@ def terminate_child(child):
         except (ProcessLookupError, PermissionError):
             pass
     # Belt and suspenders, mirroring toshy-config-stop.
-    subprocess.run(['pkill', '-f', r'bin/\.?xwaykeyz'], check=False)
+    subprocess.run(['pkill', '-f', _XWAYKEYZ_PROC_PATTERN], check=False)
 
 
 def main() -> int:
