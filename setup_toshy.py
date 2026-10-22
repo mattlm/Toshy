@@ -5119,7 +5119,8 @@ def autostart_tray_icon():
     # Check if the database file exists
     if os.path.isfile(prefs_db_file_path):
         try:
-            sql_query = "SELECT value FROM config_preferences WHERE name = 'autostart_tray_icon'"
+            # Same name the tray's "Autoload Tray Icon" toggle saves (settings_class.py)
+            sql_query = "SELECT value FROM config_preferences WHERE name = 'autoload_tray_icon'"
 
             with sqlite3.connect(prefs_db_file_path) as cnxn:
                 cursor = cnxn.cursor()
