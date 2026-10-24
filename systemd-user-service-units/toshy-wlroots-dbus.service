@@ -13,4 +13,6 @@ Restart=on-failure
 RestartSec=5
 
 [Install]
-WantedBy=default.target
+# Also start with the desktop session: if this unit first runs before login
+# (lingering user), the start limit is hit and nothing would retry it.
+WantedBy=default.target graphical-session.target
