@@ -4311,8 +4311,12 @@ def install_toshy_files():
         ]
         # must use list unpacking (*) ignore_patterns() requires individual pattern arguments
         ignore_fn = shutil.ignore_patterns(*patterns_to_ignore)
-        # Copy files recursively from source to destination
-        shutil.copytree(this_file_dir, cnfg.toshy_dir_path, ignore=ignore_fn)
+        # Copy files recursively from source to destination. shutil.copy, not
+        # the default copy2: installed files get the install time, not the
+        # source's modification times. Files in the Nix store are dated 1970,
+        # which zipfile rejects when the KWin script is packaged from here.
+        shutil.copytree(this_file_dir, cnfg.toshy_dir_path, ignore=ignore_fn,
+                        copy_function=shutil.copy)
         make_tree_user_writable(cnfg.toshy_dir_path)
     except shutil.Error as copy_error:
         error(f"Failed to copy directory: {copy_error}")
