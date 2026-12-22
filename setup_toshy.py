@@ -13,6 +13,7 @@ import json
 import random
 import shutil
 import signal
+import stat
 import string
 import sqlite3
 import zipfile
@@ -4254,6 +4255,19 @@ def backup_toshy_config():
     show_task_completed_msg()
 
 
+def make_tree_user_writable(path):
+    """Add user write permission to a folder and everything in it (not
+    following symlinks). Copies from a read-only source tree, such as the Nix
+    store when 'install-user-files' runs from the flake input, keep its
+    read-only modes: the installer then can't write 'toshy_config.py' into
+    the new folder, and a later run can't remove it."""
+    for root, dirs, files in os.walk(path):
+        for name in [root] + [os.path.join(root, f) for f in files]:
+            mode = os.lstat(name).st_mode
+            if not stat.S_ISLNK(mode) and not mode & stat.S_IWUSR:
+                os.chmod(name, mode | stat.S_IWUSR)
+
+
 def install_toshy_files():
     """Install Toshy files"""
     print(f'\n\n§  Installing Toshy files...\n{cnfg.separator}')
@@ -4264,6 +4278,7 @@ def install_toshy_files():
     try:
         if os.path.exists(cnfg.toshy_dir_path):
             try:
+                make_tree_user_writable(cnfg.toshy_dir_path)
                 shutil.rmtree(cnfg.toshy_dir_path)
             except (OSError, PermissionError, FileNotFoundError) as file_err:
                 error(f'Problem removing existing Toshy config folder after backup:\n\t{file_err}')
@@ -4298,6 +4313,7 @@ def install_toshy_files():
         ignore_fn = shutil.ignore_patterns(*patterns_to_ignore)
         # Copy files recursively from source to destination
         shutil.copytree(this_file_dir, cnfg.toshy_dir_path, ignore=ignore_fn)
+        make_tree_user_writable(cnfg.toshy_dir_path)
     except shutil.Error as copy_error:
         error(f"Failed to copy directory: {copy_error}")
     except OSError as os_error:
